@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "VideoGrab IDM - 网页视频嗅探与下载器",
+  "short_name": "VideoGrab",
+  "version": "1.0.4",
+  "description": "类 IDM 网页视频悬浮下载条 + 全站视频流嗅探器，支持直链、HLS(m3u8)合并，以及配合本地 Native Host 调用 yt-dlp/ffmpeg 下载主流视频网站。",
+  "permissions": [
+    "webRequest",
+    "declarativeNetRequestWithHostAccess",
+    "cookies",
+    "downloads",
+    "notifications",
+    "tabs",
+    "storage",
+    "nativeMessaging",
+    "scripting",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "externally_connectable": { "ids": ["hphcdhljhkkiecjphfdlijiefpeccjcj"] },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "VideoGrab IDM - 查看嗅探到的视频",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "page-hook.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2vJ+J9YaX0YlIswYhhBtt2maBYja40LhD3Z6r9xQt5uNOdUvvuFvCvhRXA/rSmILrdzp1/EGarKXOxHoS8XjW5hFrrYnTj8pF50EDqWzgwpM3mjds9FV1IEcT25Gb3aEkMyHwVJsi6msEaEx1R1VliJlVnrYLcoQrGHMEzLq7TcO6i1VsiyUdwssX3wXHr3iHLrWY3E6AhufBjmeed6d+t9+KL+Agy2nKyqB9dE5zJDzaPZ1d03X8maAKE53nfk4Y7/5f3VGzHUlqhMHnsIoXdrmCeJlYGreOit2p6yWRMlQ1AEnj7Rg42j08+lveP9KGKxqQJ4iAeB4HTyfKfaHlQIDAQAB"
+}

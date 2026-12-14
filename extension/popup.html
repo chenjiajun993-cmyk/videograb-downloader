@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>VideoGrab IDM</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon32.png" class="brand-icon" alt="VideoGrab">
+        <div class="brand-copy">
+          <div class="brand-title-row">
+            <span class="brand-title">VideoGrab</span>
+            <button class="native-pill" id="nativePill" title="点击刷新本地引擎状态">
+              <span class="dot" id="nativeDot"></span>
+              <span id="nativeText">检测中</span>
+            </button>
+          </div>
+          <div class="brand-sub" id="pageHost">当前标签页</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="btnHeaderOpenFolder" title="打开下载文件夹" aria-label="打开下载文件夹">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
+          </svg>
+        </button>
+        <button class="power-pill" id="btnPowerToggle" type="button" title="总开关：关闭时不嗅探也不显示悬浮条">
+          <span class="power-label" id="powerLabel">已关闭</span>
+          <span class="power-switch" aria-hidden="true"></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="sniff">嗅探 <span class="pill" id="sniffCount">0</span></button>
+      <button class="tab" data-tab="native">解析</button>
+      <button class="tab" data-tab="tasks">下载 <span class="pill" id="taskCount">0</span></button>
+      <button class="tab" data-tab="settings">设置</button>
+    </nav>
+
+    <!-- Tab 1: Sniffed Media -->
+    <section class="panel active" id="panel-sniff">
+      <!-- Shown cleanly by default when plugin is toggled OFF (zero flash!) -->
+      <div class="power-off-card" id="powerOffBanner">
+        <div class="power-off-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v10"/>
+            <path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>
+          </svg>
+        </div>
+        <div class="power-off-title">插件当前已关闭</div>
+        <div class="power-off-desc">默认不嗅探网页视频、不显示悬浮下载条。需要抓取当前页面视频时手动点击开启即可；已下载记录可在「下载」页随时查看。</div>
+        <button class="btn-primary" id="btnPowerEnableCta" type="button">开启视频嗅探</button>
+      </div>
+
+      <div id="sniffActiveContent" style="display:none;">
+        <div class="toolbar">
+          <div class="filter-group">
+            <button class="chip active" data-filter="all">全部</button>
+            <button class="chip" data-filter="video">视频</button>
+            <button class="chip" data-filter="hls">流媒体</button>
+            <button class="chip" data-filter="audio">音频</button>
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn-ghost btn-sm" id="btnToggleRecord" title="针对加密或画布视频的兜底录制">
+              <span class="rec-dot"></span><span>录制</span>
+            </button>
+            <button class="btn-ghost btn-sm" id="btnClearMedia" title="清空当前页列表">清空</button>
+          </div>
+        </div>
+
+        <div class="quick-banner" id="quickNativeBanner" style="display:none;">
+          <div class="qb-copy">
+            <div class="qb-title" id="quickBannerTitle">支持直接解析最高画质</div>
+            <div class="qb-sub" id="quickBannerSub">开启后自动后台预解析，点击直接秒下完整 MP4</div>
+          </div>
+          <button class="btn-primary btn-sm" id="btnGoNativeTab">去解析</button>
+        </div>
+
+        <div class="list" id="mediaList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Native Host Page Parser -->
+    <section class="panel" id="panel-native">
+      <div class="glass-card">
+        <div class="field-label">网页链接</div>
+        <div class="url-row">
+          <input type="text" id="nativeUrlInput" class="input" placeholder="粘贴 B站、YouTube、Pinterest 等视频页地址">
+          <button class="btn-primary" id="btnProbeUrl">解析</button>
+        </div>
+        <div class="quick-actions-row">
+          <button class="btn-secondary flex-1" id="btnQuickBestDownload">直接下载最高画质 MP4</button>
+          <button class="btn-ghost" id="btnOpenDownloadFolder">打开目录</button>
+        </div>
+      </div>
+
+      <div id="nativeSetupHint" class="notice-card" style="display:none;">
+        <div class="notice-title">本地引擎未连接</div>
+        <div class="notice-body" id="nativeErrorText"></div>
+        <div class="notice-steps">
+          <div>常规 MP4 与 M3U8 可直接由浏览器内置下载；安装本地引擎后可解锁 12 线程加速与 B站 / YouTube 4K 音画合并。</div>
+          <div>Windows 双击 <code>native-host\双击安装本地引擎.bat</code> · macOS 右键打开 <code>native-host/install-mac.command</code></div>
+          <div style="display:none;"><code id="extIdDisplay"></code></div>
+        </div>
+      </div>
+
+      <div id="probeLoading" class="loading-box" style="display:none;">
+        <div class="spinner"></div>
+        <span>正在解析视频画质与音轨…</span>
+      </div>
+
+      <div id="probeResult" style="display:none;">
+        <div class="video-meta-card">
+          <img id="probeThumb" class="thumb" alt="">
+          <div class="meta-text">
+            <div class="meta-title" id="probeTitle"></div>
+            <div class="meta-sub" id="probeSub"></div>
+          </div>
+        </div>
+        <div class="format-list" id="formatList"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Unified Download Tasks -->
+    <section class="panel" id="panel-tasks">
+      <div class="toolbar">
+        <span class="toolbar-caption">下载队列</span>
+        <div class="toolbar-actions">
+          <button class="btn-secondary btn-sm" id="btnOpenFolderTasks">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4.2l2 2.2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
+            </svg>
+            <span>打开文件夹</span>
+          </button>
+          <button class="btn-ghost btn-sm" id="btnClearTasks">清理已完成</button>
+        </div>
+      </div>
+      <div class="list" id="taskList"></div>
+    </section>
+
+    <!-- Tab 4: Settings -->
+    <section class="panel" id="panel-settings">
+      <div class="glass-card settings-card">
+        <label class="switch-row">
+          <div class="switch-copy">
+            <div class="set-title">启用视频嗅探总开关</div>
+            <div class="set-desc">默认关闭；开启后自动识别并后台预解析视频</div>
+          </div>
+          <input type="checkbox" id="optPluginEnabled" class="ios-switch">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="switch-row">
+          <div class="switch-copy">
+            <div class="set-title">播放器悬浮条</div>
+            <div class="set-desc">在网页视频右上角显示悬浮下载按钮</div>
+          </div>
+          <input type="checkbox" id="optFloatingBar" class="ios-switch">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="switch-row">
+          <div class="switch-copy">
+            <div class="set-title">过滤零散分片</div>
+            <div class="set-desc">隐藏小于 8 MB 的 .ts / .m4s 分片，仅保留主列表</div>
+          </div>
+          <input type="checkbox" id="optIgnoreSegments" class="ios-switch">
+        </label>
+
+        <div class="row-divider"></div>
+
+        <label class="switch-row">
+          <div class="switch-copy">
+            <div class="set-title">流媒体优先本地合并</div>
+            <div class="set-desc">本地引擎在线时，自动无损封装为 MP4</div>
+          </div>
+          <input type="checkbox" id="optPreferNative" class="ios-switch">
+        </label>
+      </div>
+
+      <div class="glass-card settings-card">
+        <div class="field-group">
+          <div class="set-title">最小嗅探体积 (KB)</div>
+          <input type="number" id="optMinSizeKB" class="input" min="0" max="50000" step="50">
+        </div>
+
+        <div class="field-group">
+          <div class="set-title">保存目录</div>
+          <input type="text" id="optDownloadDir" class="input" placeholder="留空默认保存到 Downloads/VideoGrab">
+        </div>
+
+        <div class="field-group">
+          <div class="set-title">读取浏览器登录态 Cookie</div>
+          <select id="optCookiesBrowser" class="input">
+            <option value="">不读取（默认，速度最快）</option>
+            <option value="chrome">Chrome</option>
+            <option value="edge">Edge</option>
+            <option value="firefox">Firefox</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <div class="set-title">扩展 ID</div>
+          <div class="url-row">
+            <input type="text" id="optExtId" class="input mono-input" readonly>
+            <button class="btn-secondary" id="btnCopyExtId">复制</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary full-width" id="btnSaveSettings">保存设置</button>
+    </section>
+
+    <!-- Title Confirmation Modal -->
+    <div class="modal-backdrop" id="titleModal" style="display:none;">
+      <div class="modal-box">
+        <div class="modal-header">
+          <div class="modal-title">保存为</div>
+          <button class="icon-btn icon-btn-sm" id="btnCloseTitleModal" aria-label="关闭">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="filename-input-wrap">
+          <input type="text" id="modalFilenameInput" class="input" placeholder="输入文件名">
+          <span class="ext-pill" id="modalExtPill">.mp4</span>
+        </div>
+        <div class="modal-hint">小技巧：在网页上直接划选标题文字，打开时会自动填入。</div>
+        <div class="field-label">页面识别到的标题</div>
+        <div class="cand-list" id="modalCandidateList"></div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="btnCancelTitleModal">取消</button>
+          <button class="btn-primary" id="btnConfirmTitleModal">开始下载</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

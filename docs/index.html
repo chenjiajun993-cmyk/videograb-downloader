@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VideoGrab 视频一键下载 — Windows / macOS 官方下载</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: rgba(26, 29, 36, 0.76);
+      --card-hover: rgba(34, 38, 47, 0.84);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f8;
+      --muted: #98a0b0;
+      --dim: #6e7687;
+      --accent: #3b82f6;
+      --accent-hover: #4e90f8;
+      --green: #30d158;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI Variable", "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px 360px at 14% -5%, rgba(59, 130, 246, 0.16), transparent 62%),
+        radial-gradient(540px 340px at 88% 8%, rgba(48, 209, 88, 0.09), transparent 62%),
+        radial-gradient(500px 360px at 50% 100%, rgba(99, 102, 241, 0.08), transparent 68%);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 44px 22px 72px;
+    }
+
+    .glass {
+      background: var(--card);
+      backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 16px 40px rgba(0, 0, 0, 0.32);
+    }
+
+    /* Top Nav */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 44px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #4b8ff9, #2563eb);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+    .brand-name {
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      text-decoration: none;
+    }
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(48, 209, 88, 0.55);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 4.4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Download Cards */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .dl-card {
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .dl-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .os-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+    .os-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.14);
+      color: #8ab8ff;
+      border: 1px solid rgba(59, 130, 246, 0.24);
+    }
+    .os-badge.mac {
+      background: rgba(48, 209, 88, 0.12);
+      color: #7ee39b;
+      border-color: rgba(48, 209, 88, 0.24);
+    }
+    .dl-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+      min-height: 42px;
+    }
+    .dl-meta {
+      font-size: 12px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-dl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #fff;
+      background: var(--accent);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+    }
+    .btn-dl:hover {
+      background: var(--accent-hover);
+    }
+    .btn-dl.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border-color: var(--border-strong);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .btn-dl.secondary:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    /* Features */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .feat {
+      border-radius: 13px;
+      padding: 16px 18px;
+    }
+    .feat h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .feat p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* Install Guide */
+    .guide {
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+    .guide-tabs {
+      display: flex;
+      gap: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .guide-tab {
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 0 2px 11px;
+      cursor: pointer;
+      position: relative;
+    }
+    .guide-tab.active {
+      color: var(--text);
+    }
+    .guide-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .steps {
+      display: none;
+      list-style: none;
+      counter-reset: step;
+      gap: 12px;
+      flex-direction: column;
+    }
+    .steps.active {
+      display: flex;
+    }
+    .steps li {
+      counter-increment: step;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13.5px;
+      color: #d6dbe5;
+    }
+    .steps li::before {
+      content: counter(step);
+      flex: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #9bc2ff;
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      margin-top: 2px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e6ecf7;
+    }
+
+    footer {
+      margin-top: 34px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--dim);
+    }
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    footer a:hover { color: var(--text); }
+
+    @media (max-width: 720px) {
+      .dl-grid, .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="nav">
+      <a class="brand" href="#">
+        <span class="logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 20h14" />
+          </svg>
+        </span>
+        <span class="brand-name">VideoGrab 视频一键下载</span>
+      </a>
+      <div class="nav-right">
+        <span class="pill"><span class="dot"></span><span id="versionTag">最新版 v30</span></span>
+        <a class="pill" href="https://github.com/chenjiajun993-cmyk/videograb-downloader/releases" target="_blank" rel="noopener">GitHub Releases</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>网页视频嗅探 · 后台预解析秒下</h1>
+      <p>支持 YouTube、B站、Pinterest、X/Twitter、抖音、TikTok、Vimeo 及各类网页 M3U8/MP4 视频。默认关闭零打扰，12 线程高速合并标准 MP4 直存本地，支持断点续传与一键定位文件。</p>
+    </section>
+
+    <section class="dl-grid">
+      <div class="dl-card glass">
+        <div class="dl-card-head">
+          <div class="os-title">Windows 安装包</div>
+          <span class="os-badge">Win 10 / 11 · 内置 ffmpeg</span>
+        </div>
+        <div class="dl-desc">开箱即用完整包，已内置 ffmpeg.exe 与 Chrome 扩展。解压后双击 <code>双击安装本地引擎.bat</code> 即可激活 12 线程加速。</div>
+        <div class="dl-meta" id="winMeta">文件名：VideoGrab-IDM-Windows-v30.zip · 约 37 MB</div>
+        <a class="btn-dl" id="btnWinDl" href="https://github.com/chenjiajun993-cmyk/videograb-downloader/releases/latest/download/VideoGrab-IDM-Windows-v30.zip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          下载 Windows 版
+        </a>
+      </div>
+
+      <div class="dl-card glass">
+        <div class="dl-card-head">
+          <div class="os-title">macOS 安装包</div>
+          <span class="os-badge mac">M 芯片 / Intel 通用</span>
+        </div>
+        <div class="dl-desc">专为 macOS 适配，自动安装至 <code>~/.videograb-idm</code> 避开下载目录沙盒限制，自动配置 yt-dlp / ffmpeg 与实时握手自检。</div>
+        <div class="dl-meta" id="macMeta">文件名：VideoGrab-IDM-Mac-v30.zip · 约 145 KB</div>
+        <a class="btn-dl secondary" id="btnMacDl" href="https://github.com/chenjiajun993-cmyk/videograb-downloader/releases/latest/download/VideoGrab-IDM-Mac-v30.zip">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          下载 macOS 版
+        </a>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feat glass">
+        <h3>后台提前预解析 · 秒下</h3>
+        <p>识别视频同时已在后台静默完成解析，亮出「已预解析 · 秒下」后点击下载零等待直接满速拉流。</p>
+      </div>
+      <div class="feat glass">
+        <h3>默认关闭 · 极简磨砂玻璃</h3>
+        <p>平时默认关闭零后台占用，需要抓取视频时点进插件一键开启，关闭即隐藏网页悬浮条。</p>
+      </div>
+      <div class="feat glass">
+        <h3>断点续传 · 精准定位文件</h3>
+        <p>下载历史持久化保存，意外中断可继续续传；点打开文件夹直接高亮选中对应 MP4 视频。</p>
+      </div>
+    </section>
+
+    <section class="guide glass">
+      <div class="guide-tabs">
+        <button class="guide-tab active" data-os="win" type="button">Windows 安装步骤</button>
+        <button class="guide-tab" data-os="mac" type="button">macOS 安装步骤</button>
+      </div>
+
+      <ol class="steps active" id="steps-win">
+        <li>点击上方 <strong>「下载 Windows 版」</strong>，把压缩包解压到一个固定目录（例如 <code>D:\VideoGrab</code>，不要删掉该目录）。</li>
+        <li>双击运行解压目录里的 <code>双击安装本地引擎.bat</code>，等待窗口提示安装完成（自动配置 <code>yt-dlp</code>、内置 <code>ffmpeg</code> 与 Chrome 桥接）。</li>
+        <li>打开 Chrome 地址栏输入 <code>chrome://extensions/</code>，打开右上角 <strong>开发者模式</strong>，点 <strong>加载已解压的扩展程序</strong>，选择解压出来的 <code>extension</code> 文件夹。</li>
+        <li>点击浏览器右上角 VideoGrab 图标，把顶部开关切到 <strong>「已开启」</strong>，刷新视频网页即可直接秒下 MP4 到 <code>下载/VideoGrab</code>。</li>
+      </ol>
+
+      <ol class="steps" id="steps-mac">
+        <li>点击上方 <strong>「下载 macOS 版」</strong> 并双击解压压缩包。</li>
+        <li>进入 <code>native-host</code> 目录，<strong>右键点击</strong> <code>install-mac.command</code> 选择「打开」（若系统弹窗提示，再次点「打开」），看到终端打印 <code>[OK] 本地引擎握手成功!</code> 即安装完成。</li>
+        <li>打开 Chrome 地址栏输入 <code>chrome://extensions/</code>，打开右上角 <strong>开发者模式</strong>，点 <strong>加载已解压的扩展程序</strong>，选择解压出来的 <code>extension</code> 文件夹。</li>
+        <li>点击浏览器右上角 VideoGrab 图标，确认状态绿灯显示 <strong>「引擎就绪」</strong>，打开右上角开关并刷新视频页即可畅快下载！</li>
+      </ol>
+    </section>
+
+    <footer>
+      VideoGrab 视频一键下载 · 开源托管于 <a href="https://github.com/chenjiajun993-cmyk/videograb-downloader" target="_blank" rel="noopener">GitHub</a>
+    </footer>
+  </div>
+
+  <script>
+    // Auto-select OS tab for convenience
+    const isMac = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+    const tabs = document.querySelectorAll('.guide-tab');
+    function selectOs(os) {
+      tabs.forEach((t) => t.classList.toggle('active', t.dataset.os === os));
+      document.getElementById('steps-win').classList.toggle('active', os === 'win');
+      document.getElementById('steps-mac').classList.toggle('active', os === 'mac');
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => selectOs(t.dataset.os)));
+    if (isMac) selectOs('mac');
+
+    // Automatically fetch the latest GitHub Release assets so this page NEVER goes stale!
+    (async function hydrateLatestRelease() {
+      try {
+        const res = await fetch('https://api.github.com/repos/chenjiajun993-cmyk/videograb-downloader/releases/latest', {
+          headers: { Accept: 'application/vnd.github+json' }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.tag_name) {
+          document.getElementById('versionTag').textContent = '最新版 ' + data.tag_name;
+        }
+        const assets = Array.isArray(data.assets) ? data.assets : [];
+        const fmtSize = (b) => b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+        const winAsset = assets.find((a) => /windows.*\.zip$/i.test(a.name));
+        const macAsset = assets.find((a) => /mac.*\.zip$/i.test(a.name));
+        if (winAsset) {
+          document.getElementById('btnWinDl').href = winAsset.browser_download_url;
+          document.getElementById('winMeta').textContent = `文件名：${winAsset.name} · ${fmtSize(winAsset.size)}`;
+        }
+        if (macAsset) {
+          document.getElementById('btnMacDl').href = macAsset.browser_download_url;
+          document.getElementById('macMeta').textContent = `文件名：${macAsset.name} · ${fmtSize(macAsset.size)}`;
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>

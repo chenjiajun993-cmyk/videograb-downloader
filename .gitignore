@@ -1,0 +1,13 @@
+# Local Windows / macOS generated files & binary blobs (distributed via GitHub Releases instead)
+native-host/com.videograb.idm.host.json
+native-host/host.bat
+native-host/bin/
+native-host/.venv/
+native-host/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.log
+*.zip
+.DS_Store
+Thumbs.db
